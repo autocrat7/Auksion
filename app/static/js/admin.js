@@ -38,10 +38,13 @@ function initAdminAuth() {
 
 function showLoginScreen(show) {
   const el = document.getElementById("adminLoginScreen");
+  if (!el) return;
   if (show) {
     el.classList.remove("hidden");
+    el.style.display = "flex";
   } else {
     el.classList.add("hidden");
+    el.style.display = "none";
   }
 }
 
@@ -278,6 +281,56 @@ function openEditCarModal(carId) {
 
 function closeAdminEditModal() {
   document.getElementById("adminEditCarModal").classList.add("hidden");
+}
+
+function openAdminCreateModal() {
+  const modal = document.getElementById("adminCreateCarModal");
+  if (modal) modal.classList.remove("hidden");
+}
+
+function closeAdminCreateModal() {
+  const modal = document.getElementById("adminCreateCarModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+async function handleAdminCreateCar(e) {
+  e.preventDefault();
+  const payload = {
+    title: document.getElementById("createCarTitle").value.trim(),
+    brand: document.getElementById("createCarBrand").value,
+    model_name: document.getElementById("createCarModel").value.trim(),
+    year: parseInt(document.getElementById("createCarYear").value, 10) || 2024,
+    mileage_km: parseInt(document.getElementById("createCarMileage").value, 10) || 0,
+    transmission: document.getElementById("createCarTrans").value,
+    fuel_type: document.getElementById("createCarFuel").value,
+    city: document.getElementById("createCarCity").value.trim() || "Toshkent",
+    starting_price_usd: parseFloat(document.getElementById("createCarPrice").value) || 10000,
+    min_increment_usd: parseFloat(document.getElementById("createCarStep").value) || 500,
+    duration_minutes: 720,
+    badge: document.getElementById("createCarBadge").value.trim() || "PRO",
+    image_url: document.getElementById("createCarImage").value.trim() || "/static/images/cars/mercedes_g63.jpg",
+    description: document.getElementById("createCarDesc").value.trim() || "Administrator tomonidan qo'shilgan avtomobil.",
+    created_by: currentAdmin ? `${currentAdmin.first_name} ${currentAdmin.last_name}` : "Administrator"
+  };
+
+  try {
+    const res = await fetch("/api/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || "Qo'shishda xatolik");
+    }
+    showToast("Yangi avtomobil loti qo'shildi!", "success");
+    closeAdminCreateModal();
+    e.target.reset();
+    loadCars();
+    loadOverview();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
 }
 
 async function handleSaveEditCar(e) {

@@ -6,7 +6,7 @@
   <title>AvtoZor Auksion | Administrator Boshqaruv Markazi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=2">
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col font-sans antialiased">
 
@@ -451,6 +451,107 @@
     </div>
   </div>
 
+  <!-- CREATE CAR MODAL (ADMIN) -->
+  <div id="adminCreateCarModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeAdminCreateModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center space-x-2">
+        <i class="fa-solid fa-plus-circle text-red-600"></i>
+        <span>Yangi Avtomobil Qo'shish</span>
+      </h3>
+
+      <form onsubmit="handleAdminCreateCar(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nomi va pozitsiyasi *</label>
+          <input type="text" id="createCarTitle" required placeholder="Masalan: Mercedes-Benz G63 AMG" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Markasi *</label>
+            <select id="createCarBrand" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+              <option value="Mercedes-Benz">Mercedes-Benz</option>
+              <option value="BMW">BMW</option>
+              <option value="Porsche">Porsche</option>
+              <option value="Zeekr">Zeekr</option>
+              <option value="Tesla">Tesla</option>
+              <option value="Range Rover">Range Rover</option>
+              <option value="Audi">Audi</option>
+              <option value="BYD">BYD</option>
+              <option value="Toyota">Toyota</option>
+              <option value="Chevrolet">Chevrolet</option>
+              <option value="Kia">Kia</option>
+              <option value="Hyundai">Hyundai</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Modeli *</label>
+            <input type="text" id="createCarModel" required placeholder="G63 AMG" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Yili</label>
+            <input type="number" id="createCarYear" value="2024" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Probeg (km)</label>
+            <input type="number" id="createCarMileage" value="5000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Shahar</label>
+            <input type="text" id="createCarCity" value="Toshkent" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Uzatma</label>
+            <select id="createCarTrans" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+              <option value="Avtomat">Avtomat</option>
+              <option value="Mexanik">Mexanik</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Yoqilg'i</label>
+            <select id="createCarFuel" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+              <option value="Benzin">Benzin</option>
+              <option value="Elektr">Elektr</option>
+              <option value="Gibrid">Gibrid</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Boshlang'ich ($)</label>
+            <input type="number" id="createCarPrice" required value="50000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Min qadam ($)</label>
+            <input type="number" id="createCarStep" value="500" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Badge</label>
+            <input type="text" id="createCarBadge" value="PRO" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Rasm URL</label>
+          <input type="text" id="createCarImage" value="/static/images/cars/mercedes_g63.jpg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tavsif</label>
+          <textarea id="createCarDesc" rows="2" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800"></textarea>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2">
+          <button type="button" onclick="closeAdminCreateModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">Bekor qilish</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-md">Qo'shish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform -translate-y-24 opacity-0 transition-all duration-300">
     <div id="toastContent" class="px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-2 text-xs font-bold border">
@@ -459,6 +560,6 @@
     </div>
   </div>
 
-  <script src="/static/js/admin.js"></script>
+  <script src="/static/js/admin.js?v=2"></script>
 </body>
 </html>
