@@ -1,0 +1,271 @@
+/* ==========================================================================
+   AvtoZor Auksion - Complete Standalone Professional Stylesheet
+   Ensures 100% pixel-perfect layout with or without external CDNs
+   ========================================================================== */
+
+/* 1. RESET & BASE */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+
+/* 2. CRITICAL DISPLAY & MODAL UTILITIES */
+.hidden {
+  display: none !important;
+}
+
+.block { display: block !important; }
+.inline-block { display: inline-block !important; }
+.flex { display: flex !important; }
+.inline-flex { display: inline-flex !important; }
+.grid { display: grid !important; }
+
+/* Fixed Overlay Modals */
+.fixed { position: fixed !important; }
+.absolute { position: absolute !important; }
+.relative { position: relative !important; }
+.sticky { position: sticky !important; }
+
+.inset-0 {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+}
+
+.z-10 { z-index: 10 !important; }
+.z-20 { z-index: 20 !important; }
+.z-30 { z-index: 30 !important; }
+.z-40 { z-index: 40 !important; }
+.z-50 { z-index: 50 !important; }
+
+/* Backdrop & Blur */
+.bg-black\/60 {
+  background-color: rgba(15, 23, 42, 0.75) !important;
+}
+.backdrop-blur-sm, .backdrop-blur-md {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+/* Modal Window Container */
+#loginModal, #registerModal, #bidModal, #commentModal, #supportModal, #carDetailModal, #createCarModal, #adminEditCarModal {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background-color: rgba(15, 23, 42, 0.75) !important;
+  backdrop-filter: blur(8px) !important;
+  z-index: 9999 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+}
+
+#loginModal.hidden, #registerModal.hidden, #bidModal.hidden, 
+#commentModal.hidden, #supportModal.hidden, #carDetailModal.hidden, #createCarModal.hidden, #adminEditCarModal.hidden {
+  display: none !important;
+}
+
+#loginModal:not(.hidden), #registerModal:not(.hidden), #bidModal:not(.hidden), 
+#commentModal:not(.hidden), #supportModal:not(.hidden), #carDetailModal:not(.hidden), #createCarModal:not(.hidden), #adminEditCarModal:not(.hidden) {
+  display: flex !important;
+}
+
+/* Modal Inner Card */
+.modal-box,
+#loginModal > div, #registerModal > div, #bidModal > div, #commentModal > div, #supportModal > div, #createCarModal > div, #adminEditCarModal > div {
+  background-color: #ffffff !important;
+  border-radius: 24px !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+  max-width: 500px !important;
+  width: 100% !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#createCarModal > div, #carDetailModal > div {
+  max-width: 640px !important;
+}
+
+@keyframes modalPop {
+  0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 3. CAR GRID & CAR CARDS */
+#carsGrid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
+  gap: 22px !important;
+  width: 100% !important;
+  margin-top: 16px !important;
+}
+
+.car-card,
+#carsGrid > div {
+  background-color: #ffffff !important;
+  border-radius: 20px !important;
+  border: 1px solid #e2e8f0 !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.car-card:hover,
+#carsGrid > div:hover {
+  transform: translateY(-6px) !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Strict Image Sizing so 4000px images never break layout */
+#carsGrid img,
+.car-card img,
+.car-img-box img {
+  width: 100% !important;
+  height: 200px !important;
+  max-height: 200px !important;
+  object-fit: cover !important;
+  display: block !important;
+  background-color: #f1f5f9 !important;
+  transition: transform 0.4s ease !important;
+}
+
+#carsGrid > div:hover img {
+  transform: scale(1.04) !important;
+}
+
+/* 4. TYPOGRAPHY & COLORS */
+.text-slate-900 { color: #0f172a !important; }
+.text-slate-800 { color: #1e293b !important; }
+.text-slate-700 { color: #334155 !important; }
+.text-slate-600 { color: #475569 !important; }
+.text-slate-500 { color: #64748b !important; }
+.text-slate-400 { color: #94a3b8 !important; }
+.text-slate-300 { color: #cbd5e1 !important; }
+.text-white { color: #ffffff !important; }
+.text-red-600 { color: #dc2626 !important; }
+.text-red-500 { color: #ef4444 !important; }
+.text-emerald-600 { color: #059669 !important; }
+.text-blue-600 { color: #2563eb !important; }
+.text-amber-400 { color: #fbbf24 !important; }
+
+.bg-white { background-color: #ffffff !important; }
+.bg-slate-50 { background-color: #f8fafc !important; }
+.bg-slate-100 { background-color: #f1f5f9 !important; }
+.bg-slate-900 { background-color: #0f172a !important; }
+.bg-slate-950 { background-color: #020617 !important; }
+.bg-red-600 { background-color: #dc2626 !important; }
+.bg-red-50 { background-color: #fef2f2 !important; }
+.bg-emerald-600 { background-color: #059669 !important; }
+.bg-emerald-100 { background-color: #d1fae5 !important; }
+.bg-amber-100 { background-color: #fef3c7 !important; }
+
+/* 5. BUTTONS & INPUTS */
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  outline: none;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: 13px;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+}
+
+/* Filter Tab Pills */
+.active-filter-tab {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3) !important;
+}
+
+/* Countdown Pill */
+.countdown-pill {
+  font-family: monospace, monospace !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* 6. TOAST NOTIFICATIONS */
+#toastContainer {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  z-index: 10000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.toast-item {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  padding: 12px 18px !important;
+  border-radius: 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  animation: toastIn 0.3s ease forwards !important;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 7. RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+  #carsGrid {
+    grid-template-columns: 1fr !important;
+  }
+  .modal-box, #loginModal > div, #registerModal > div, #bidModal > div {
+    max-width: 95vw !important;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

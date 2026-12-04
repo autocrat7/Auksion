@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AvtoZor Auksion | Administrator Boshqaruv Markazi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP DEVOPS INFO -->
+  <div class="bg-slate-950 text-slate-300 text-xs py-1.5 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center space-x-3">
+        <span class="bg-red-600 text-white font-bold px-2 py-0.5 rounded text-[10px]">ADMIN CONTROL</span>
+        <span>Mavzu: <strong>DevOps Basics - Avtomobil Auksioni Boshqaruvi</strong></span>
+        <span class="text-slate-500">•</span>
+        <span>Mualliflar: <strong class="text-amber-400">Valiyev Jahongir</strong> & <strong class="text-amber-400">Xaitqulov Baxtiyor</strong></span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="/" class="text-slate-300 hover:text-white transition flex items-center space-x-1">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Bosh sahifaga qaytish</span>
+        </a>
+        <a href="/api/health" target="_blank" class="hover:text-emerald-400 transition flex items-center space-x-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>Health Check</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN AUTH SCREEN (shown if not logged in as admin) -->
+  <div id="adminLoginScreen" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-red-100 text-red-600 rounded-3xl flex items-center justify-center mx-auto text-3xl mb-3 shadow-inner">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2 class="text-2xl font-black text-slate-900">Administrator Kirish</h2>
+        <p class="text-xs text-slate-500 mt-1">AvtoZor Auksion tizimi boshqaruv konsoli</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">Admin Login yoki Telefon *</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i class="fa-solid fa-user-shield"></i>
+            </span>
+            <input type="text" id="adminLoginInput" required value="admin" placeholder="admin yoki +998901234567" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:border-red-500 focus:bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">Admin Parol *</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i class="fa-solid fa-lock"></i>
+            </span>
+            <input type="password" id="adminPasswordInput" required value="admin123" placeholder="Parol" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:border-red-500 focus:bg-white">
+          </div>
+        </div>
+
+        <div id="adminLoginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></div>
+
+        <button type="submit" id="adminLoginBtn" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg shadow-red-600/30 transition text-sm flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Boshqaruv Paneliga Kirish</span>
+        </button>
+
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-500 space-y-1">
+          <div class="font-bold text-slate-700 flex items-center">
+            <i class="fa-solid fa-circle-info text-amber-500 mr-1.5"></i> Standart Admin hisobi:
+          </div>
+          <div>Login: <strong class="text-slate-800">admin</strong> (yoki <strong>+998901234567</strong>)</div>
+          <div>Parol: <strong class="text-slate-800">admin123</strong></div>
+        </div>
+
+        <div class="text-center pt-2">
+          <a href="/" class="text-slate-500 hover:text-slate-800 transition">Bosh sahifaga qaytish</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN MAIN LAYOUT -->
+  <div id="adminMainContent" class="flex-1 flex flex-col">
+    
+    <!-- HEADER -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-white text-xl shadow-md shadow-red-600/20">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <div class="text-lg font-black text-slate-900 flex items-center">
+              <span>AvtoZor</span>
+              <span class="ml-1.5 px-2 py-0.5 bg-red-100 text-red-700 font-black rounded text-[11px]">ADMIN</span>
+            </div>
+            <div class="text-[10px] text-slate-500 -mt-0.5">Yagona Auksion Boshqaruv Markazi</div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <div class="hidden sm:flex items-center space-x-2 text-xs bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-slate-600 font-medium">Administrator:</span>
+            <strong id="adminNameDisplay" class="text-slate-900 font-bold">Valiyev Jahongir</strong>
+          </div>
+
+          <a href="/" class="px-3.5 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-house"></i>
+            <span>Sayt</span>
+          </a>
+
+          <button onclick="handleAdminLogout()" class="px-3.5 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-power-off"></i>
+            <span>Chiqish</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto flex space-x-2 sm:space-x-4 overflow-x-auto scrollbar-none py-2 text-xs font-bold text-slate-600">
+          <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn px-4 py-2 rounded-xl transition flex items-center space-x-2 bg-red-600 text-white shadow-sm">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Statistika & Xulosa</span>
+          </button>
+          <button onclick="switchTab('cars')" id="tab-cars" class="tab-btn px-4 py-2 rounded-xl transition flex items-center space-x-2 hover:bg-slate-200 text-slate-700">
+            <i class="fa-solid fa-car"></i>
+            <span>Avtomobillar (<span id="tabCountCars">0</span>)</span>
+          </button>
+          <button onclick="switchTab('bids')" id="tab-bids" class="tab-btn px-4 py-2 rounded-xl transition flex items-center space-x-2 hover:bg-slate-200 text-slate-700">
+            <i class="fa-solid fa-gavel"></i>
+            <span>Takliflar Tarixi (<span id="tabCountBids">0</span>)</span>
+          </button>
+          <button onclick="switchTab('users')" id="tab-users" class="tab-btn px-4 py-2 rounded-xl transition flex items-center space-x-2 hover:bg-slate-200 text-slate-700">
+            <i class="fa-solid fa-users"></i>
+            <span>Foydalanuvchilar (<span id="tabCountUsers">0</span>)</span>
+          </button>
+          <button onclick="switchTab('comments')" id="tab-comments" class="tab-btn px-4 py-2 rounded-xl transition flex items-center space-x-2 hover:bg-slate-200 text-slate-700">
+            <i class="fa-solid fa-comments"></i>
+            <span>Izohlar Moderatsiyasi (<span id="tabCountComments">0</span>)</span>
+          </button>
+          <button onclick="switchTab('support')" id="tab-support" class="tab-btn px-4 py-2 rounded-xl transition flex items-center space-x-2 hover:bg-slate-200 text-slate-700">
+            <i class="fa-solid fa-headset"></i>
+            <span>Murojaatlar (Support) (<span id="tabCountSupport">0</span>)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT PANELS -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+      <!-- ==================== 1. STATS PANEL ==================== -->
+      <section id="panel-stats" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Jami Avtomobillar</div>
+            <div id="statTotalCars" class="text-2xl font-black text-slate-900 mt-2">--</div>
+            <div class="text-[11px] text-slate-400 mt-1">Barcha lotlar</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Faol Auksionlar</div>
+            <div id="statActiveCars" class="text-2xl font-black text-emerald-600 mt-2">--</div>
+            <div class="text-[11px] text-slate-400 mt-1">Savdosi davom etayotgan</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Yopilgan Savdolar</div>
+            <div id="statCompletedCars" class="text-2xl font-black text-indigo-600 mt-2">--</div>
+            <div class="text-[11px] text-slate-400 mt-1">Sotilgan avtomobillar</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-amber-600 uppercase tracking-wider">Jami Takliflar</div>
+            <div id="statTotalBids" class="text-2xl font-black text-amber-600 mt-2">--</div>
+            <div class="text-[11px] text-slate-400 mt-1">Berilgan stavkalar</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-sky-600 uppercase tracking-wider">Foydalanuvchilar</div>
+            <div id="statTotalUsers" class="text-2xl font-black text-sky-600 mt-2">--</div>
+            <div class="text-[11px] text-slate-400 mt-1">Ro'yxatdan o'tganlar</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-red-600 uppercase tracking-wider">Auksion Savdo Hajmi</div>
+            <div id="statVolume" class="text-2xl font-black text-red-600 mt-2">$--</div>
+            <div class="text-[11px] text-slate-400 mt-1">Yopilgan savdolar (USD)</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- RECENT BIDS OVERVIEW -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-bolt text-amber-500"></i>
+                <span>So'nggi Takliflar (Jonli)</span>
+              </h3>
+              <button onclick="switchTab('bids')" class="text-xs text-red-600 font-bold hover:underline">Barchasi</button>
+            </div>
+            <div id="overviewBidsList" class="space-y-2.5 text-xs">
+              <!-- populated by JS -->
+            </div>
+          </div>
+
+          <!-- RECENT USERS OVERVIEW -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-user-plus text-indigo-500"></i>
+                <span>Yangi Ro'yxatdan O'tgan Foydalanuvchilar</span>
+              </h3>
+              <button onclick="switchTab('users')" class="text-xs text-red-600 font-bold hover:underline">Barchasi</button>
+            </div>
+            <div id="overviewUsersList" class="space-y-2.5 text-xs">
+              <!-- populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. CARS MANAGEMENT PANEL ==================== -->
+      <section id="panel-cars" class="space-y-4 hidden">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center space-x-3 w-full sm:w-auto">
+            <div class="relative flex-1 sm:w-72">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </span>
+              <input type="text" id="adminCarSearch" oninput="filterAdminCars(this.value)" placeholder="Avtomobil qidirish..." 
+                     class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-red-500">
+            </div>
+            <select id="adminCarFilterStatus" onchange="renderAdminCars()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
+              <option value="all">Barcha holatlar</option>
+              <option value="active">Faol (Jonli)</option>
+              <option value="completed">Yopilgan</option>
+            </select>
+          </div>
+
+          <button onclick="openAdminCreateModal()" class="w-full sm:w-auto px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-md shadow-red-600/20 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Yangi E'lon Qo'shish</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">ID</th>
+                  <th class="p-3.5">Rasm & Nomi</th>
+                  <th class="p-3.5">Marka / Yil</th>
+                  <th class="p-3.5">Boshlang'ich Narx</th>
+                  <th class="p-3.5">Hozirgi Narx</th>
+                  <th class="p-3.5">Holati</th>
+                  <th class="p-3.5">Takliflar</th>
+                  <th class="p-3.5 text-right">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="adminCarsTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. BIDS PANEL ==================== -->
+      <section id="panel-bids" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Barcha Berilgan Narx Takliflari</h3>
+          <span class="text-xs text-slate-500 font-medium">Jami takliflar: <strong id="bidsTotalCount" class="text-slate-800">0</strong> ta</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">ID</th>
+                  <th class="p-3.5">Ishtirokchi Nomi</th>
+                  <th class="p-3.5">Avtomobil ID</th>
+                  <th class="p-3.5">Taklif Summasi (USD)</th>
+                  <th class="p-3.5">Vaqti</th>
+                </tr>
+              </thead>
+              <tbody id="adminBidsTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. USERS PANEL ==================== -->
+      <section id="panel-users" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Ro'yxatdan O'tgan Foydalanuvchilar Ro'yxati</h3>
+          <span class="text-xs text-slate-500 font-medium">Foydalanuvchilar: <strong id="usersTotalCount" class="text-slate-800">0</strong> nafar</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">ID</th>
+                  <th class="p-3.5">Ism va Familiya</th>
+                  <th class="p-3.5">Telefon Raqami</th>
+                  <th class="p-3.5">Rol</th>
+                  <th class="p-3.5">Balans</th>
+                  <th class="p-3.5">Ro'yxatdan O'tgan Sana</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. COMMENTS PANEL ==================== -->
+      <section id="panel-comments" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Foydalanuvchilar Izohlari va Savollari (Moderatsiya)</h3>
+          <span class="text-xs text-slate-500 font-medium">Jami izohlar: <strong id="commentsTotalCount" class="text-slate-800">0</strong> ta</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">ID</th>
+                  <th class="p-3.5">Avtomobil ID</th>
+                  <th class="p-3.5">Muallif</th>
+                  <th class="p-3.5">Izoh Matni</th>
+                  <th class="p-3.5">Sana</th>
+                  <th class="p-3.5 text-right">Amal</th>
+                </tr>
+              </thead>
+              <tbody id="adminCommentsTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. SUPPORT PANEL ==================== -->
+      <section id="panel-support" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Mijozlar Qo'llab-quvvatlash Murojaatlari (Support)</h3>
+          <span class="text-xs text-slate-500 font-medium">Jami murojaatlar: <strong id="supportTotalCount" class="text-slate-800">0</strong> ta</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">ID</th>
+                  <th class="p-3.5">Mijoz Ismi</th>
+                  <th class="p-3.5">Telefon</th>
+                  <th class="p-3.5">Mavzu</th>
+                  <th class="p-3.5">Xabar</th>
+                  <th class="p-3.5">Holati</th>
+                  <th class="p-3.5 text-right">O'zgartirish</th>
+                </tr>
+              </thead>
+              <tbody id="adminSupportTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500 mt-auto">
+      <div>AvtoZor Auksion Boshqaruv Tizimi • DevOps Basics Fani • Mualliflar: <strong>Valiyev Jahongir</strong> & <strong>Xaitqulov Baxtiyor</strong></div>
+    </footer>
+  </div>
+
+  <!-- EDIT CAR MODAL -->
+  <div id="adminEditCarModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+      <button onclick="closeAdminEditModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center space-x-2">
+        <i class="fa-solid fa-pen-to-square text-red-600"></i>
+        <span>Avtomobilni Tahrirlash</span>
+      </h3>
+
+      <form onsubmit="handleSaveEditCar(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editCarId">
+        
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nomi</label>
+          <input type="text" id="editCarTitle" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Hozirgi Narx ($ USD)</label>
+            <input type="number" id="editCarPrice" required step="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Holati</label>
+            <select id="editCarStatus" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+              <option value="active">Faol (Jonli)</option>
+              <option value="completed">Yopilgan</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Badge (PRO, TOP, VIP...)</label>
+          <input type="text" id="editCarBadge" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Rasm URL</label>
+          <input type="text" id="editCarImage" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tavsif</label>
+          <textarea id="editCarDesc" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800"></textarea>
+        </div>
+
+        <div class="flex justify-end space-x-2 pt-2">
+          <button type="button" onclick="closeAdminEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">Bekor qilish</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-md">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform -translate-y-24 opacity-0 transition-all duration-300">
+    <div id="toastContent" class="px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-2 text-xs font-bold border">
+      <i id="toastIcon" class="fa-solid fa-check"></i>
+      <span id="toastMessage">Operatsiya bajarildi!</span>
+    </div>
+  </div>
+
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

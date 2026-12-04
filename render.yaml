@@ -1,0 +1,25 @@
+# ==============================================================================
+# Render.com Blueprint Configuration for AvtoZor Auksion
+# Authors: Valiyev Jahongir, Xaitqulov Baxtiyor
+# Course: DevOps Basics
+# ==============================================================================
+
+services:
+  - type: web
+    name: avtozor-auksion
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: avtozor-db
+          property: connectionString
+
+databases:
+  - name: avtozor-db
+    plan: free
+    region: frankfurt

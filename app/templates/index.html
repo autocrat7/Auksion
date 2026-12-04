@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AvtoZor Auksion - Ishonchli Avtomobillar Savdosi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP DEVOPS BAR -->
+  <div class="bg-slate-900 text-slate-300 text-xs py-1.5 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center space-x-3">
+        <span class="bg-red-600 text-white font-bold px-2 py-0.5 rounded text-[10px]">DEVOPS BASICS</span>
+        <span>Mavzu: <strong>Avtomobil Auksioni Tizimi</strong></span>
+        <span class="text-slate-500">•</span>
+        <span>Bajardilar: <strong class="text-amber-400">Valiyev Jahongir</strong> & <strong class="text-amber-400">Xaitqulov Baxtiyor</strong></span>
+      </div>
+      <div class="flex items-center space-x-4 text-slate-400">
+        <a href="/admin" class="text-amber-400 hover:text-amber-300 font-bold transition flex items-center space-x-1">
+          <i class="fa-solid fa-shield-halved text-[11px]"></i>
+          <span>Admin Panel</span>
+        </a>
+        <a href="/api/health" target="_blank" class="hover:text-emerald-400 transition flex items-center space-x-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Health Check</span>
+        </a>
+        <a href="/docs" target="_blank" class="hover:text-white transition">Swagger API</a>
+        <span>Aloqa: +998 (71) 200-00-00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN HEADER (ABOZOR STYLE) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- LOGO -->
+      <a href="/" class="flex items-center space-x-2.5 flex-shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-red-600 to-rose-500 flex items-center justify-center text-white text-2xl shadow-lg shadow-red-500/30">
+          <i class="fa-solid fa-car-side"></i>
+        </div>
+        <div>
+          <div class="text-2xl font-black tracking-tight text-slate-900 flex items-center">
+            <span class="text-red-600">Avto</span>Zor
+            <span class="text-xs ml-1.5 px-1.5 py-0.5 bg-red-100 text-red-700 font-bold rounded">AUCTION</span>
+          </div>
+          <div class="text-[10px] text-slate-500 font-medium -mt-1">Ishonchli avto auksion maydoni</div>
+        </div>
+      </a>
+
+      <!-- SEARCH BAR -->
+      <div class="hidden md:flex items-center flex-1 max-w-lg mx-4">
+        <div class="relative w-full">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input type="text" id="headerSearchInput" oninput="handleSearch(this.value)" placeholder="Avtomobil qidirish (Cobalt, Tracker, BYD, Malibu, Gentra...)" 
+                 class="w-full bg-slate-100 border border-slate-200 rounded-full pl-10 pr-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:bg-white transition" />
+        </div>
+      </div>
+
+      <!-- RIGHT ACTIONS -->
+      <div class="flex items-center space-x-2.5">
+        <div class="hidden lg:flex items-center space-x-1.5 text-xs text-slate-600 font-semibold px-2 py-1 bg-slate-100 rounded-lg">
+          <img src="https://flagcdn.com/w20/uz.png" alt="O'zbekcha" class="w-4 h-3 rounded-sm object-cover">
+          <span>O'z</span>
+        </div>
+
+        <button onclick="openSupportModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" title="Yordam va Operator">
+          <i class="fa-regular fa-comment-dots"></i>
+        </button>
+
+        <!-- GUEST BUTTONS (Shown when logged out) -->
+        <div id="guestAuthActions" class="flex items-center space-x-2">
+          <button onclick="openLoginModal()" class="px-3.5 py-2 text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-full border border-slate-300 transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-right-to-bracket text-red-600"></i>
+            <span>Kirish</span>
+          </button>
+          <button onclick="openRegisterModal()" class="px-3.5 py-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-full border border-red-200 transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Ro'yxatdan o'tish</span>
+          </button>
+        </div>
+
+        <!-- AUTHENTICATED USER MENU (Shown when logged in) -->
+        <div id="userAuthActions" class="hidden flex items-center space-x-2">
+          <div class="flex items-center space-x-2 bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5">
+            <i class="fa-solid fa-circle-user text-red-600 text-sm"></i>
+            <span id="headerUserName" class="text-xs font-bold text-slate-900">User</span>
+            <span id="headerUserBalance" class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">$50,000</span>
+            <a id="headerAdminPill" href="/admin" class="hidden text-[10px] font-black bg-slate-900 text-amber-400 px-2 py-0.5 rounded-full hover:bg-slate-800 transition">
+              ADMIN
+            </a>
+            <button onclick="logoutUser()" class="text-slate-400 hover:text-rose-600 transition text-xs ml-1" title="Chiqish">
+              <i class="fa-solid fa-power-off"></i>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="openCreateCarModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2.5 rounded-full shadow-md shadow-red-600/25 transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-plus"></i>
+          <span class="hidden sm:inline">E'lon joylash</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SUB-NAVBAR (RED BAR) -->
+    <nav class="bg-red-600 text-white text-xs font-semibold px-4 overflow-x-auto whitespace-nowrap scrollbar-none">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div class="flex items-center space-x-6 py-2.5">
+          <button onclick="filterStatus('all')" class="hover:text-amber-200 transition">Barcha Auksionlar</button>
+          <button onclick="filterStatus('active')" class="hover:text-amber-200 transition flex items-center space-x-1">
+            <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+            <span>🔥 Jonli Savdolar</span>
+          </button>
+          <button onclick="filterBrand('Mercedes-Benz')" class="hover:text-amber-200 transition">Mercedes-Benz</button>
+          <button onclick="filterBrand('BMW')" class="hover:text-amber-200 transition">BMW</button>
+          <button onclick="filterBrand('Porsche')" class="hover:text-amber-200 transition">Porsche</button>
+          <button onclick="filterBrand('Zeekr')" class="hover:text-amber-200 transition">⚡ Zeekr</button>
+          <button onclick="filterBrand('Tesla')" class="hover:text-amber-200 transition">Tesla</button>
+          <button onclick="filterBrand('BYD')" class="hover:text-amber-200 transition">BYD</button>
+          <button onclick="filterBrand('Toyota')" class="hover:text-amber-200 transition">Toyota</button>
+          <button onclick="filterBrand('Chevrolet')" class="hover:text-amber-200 transition">Chevrolet</button>
+          <button onclick="filterStatus('completed')" class="hover:text-amber-200 transition">🏁 Yopilgan Savdolar</button>
+        </div>
+        <div class="hidden md:flex items-center space-x-2 text-[11px] text-red-100">
+          <span>Saytda: <strong id="top-car-count" class="text-white">22</strong> ta avtomobil auksioni</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO SECTION WITH SMART CAR SEARCH (ABOZOR STYLE) -->
+  <section class="bg-gradient-to-b from-slate-100 to-slate-200/60 py-8 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto">
+      
+      <!-- HERO BANNER -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl mb-8 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="max-w-xl z-10">
+          <span class="inline-block px-3 py-1 bg-red-600/30 text-red-400 border border-red-500/40 text-[11px] font-bold rounded-full mb-3 uppercase tracking-wider">
+            O'zbekistonda 1-Raqamli Avto Auksion
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+            Avtomobillarni <span class="text-red-500">Auksion Orqali</span> Shaffof Va Tez Xarid Qiling!
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm mt-3 leading-relaxed">
+            Real vaqtli narx taklif qilish, haqiqiy avtomobil rasmlari, diagnostika ma'lumotlari, sotuvchi bilan savol-javob izohlari va to'liq kafolatlangan savdo tizimi.
+          </p>
+
+          <div class="flex items-center space-x-3 mt-6">
+            <button onclick="scrollToGrid()" class="px-5 py-2.5 rounded-full text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/30 transition">
+              Auksionlarni ko'rish
+            </button>
+            <button onclick="openSupportModal()" class="px-5 py-2.5 rounded-full text-xs font-bold bg-white/10 hover:bg-white/20 text-white backdrop-blur border border-white/20 transition">
+              Operator bilan aloqa
+            </button>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex-shrink-0">
+          <img src="/static/images/cars/cobalt.jpg" 
+               alt="Avtomobil Auksioni" 
+               class="w-80 sm:w-96 rounded-2xl shadow-2xl object-cover border-2 border-white/10 transform md:rotate-1 hover:rotate-0 transition duration-500">
+        </div>
+
+        <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-red-600/20 rounded-full blur-3xl pointer-events-none"></div>
+      </div>
+
+      <!-- SEARCH BOX FILTER (ABOZOR STYLE) -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
+        <h2 class="text-xl font-bold text-slate-800 text-center mb-6">Avtomobil qidirish va filtrlash</h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          
+          <!-- Marka -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Marka</label>
+            <select id="filterBrandSelect" onchange="filterBrand(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-red-500">
+              <option value="all">Barcha markalar</option>
+              <option value="Mercedes-Benz">Mercedes-Benz (Gelik, S-Class)</option>
+              <option value="BMW">BMW (M5, X7)</option>
+              <option value="Porsche">Porsche (Taycan, 911)</option>
+              <option value="Zeekr">Zeekr (001 FR)</option>
+              <option value="Tesla">Tesla (Cybertruck, Model S)</option>
+              <option value="Range Rover">Range Rover (Autobiography)</option>
+              <option value="Audi">Audi (RS e-tron GT)</option>
+              <option value="BYD">BYD (Yangwang, Song, Han)</option>
+              <option value="Toyota">Toyota (Land Cruiser, Camry)</option>
+              <option value="Chevrolet">Chevrolet (Tahoe, Corvette, Tracker)</option>
+              <option value="Kia">Kia (K5)</option>
+              <option value="Hyundai">Hyundai (Santa Fe)</option>
+            </select>
+          </div>
+
+          <!-- Yoqilg'i turi -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Yoqilg'i turi</label>
+            <select id="filterFuelSelect" onchange="filterFuel(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-red-500">
+              <option value="all">Barcha turlar</option>
+              <option value="Benzin">Benzin</option>
+              <option value="Elektr">⚡ Elektr (EV)</option>
+              <option value="Gibrid">🔋 Gibrid (DM-i / HEV)</option>
+            </select>
+          </div>
+
+          <!-- Uzatma qutisi -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Uzatma qutisi</label>
+            <select id="filterTransSelect" onchange="filterTrans(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-red-500">
+              <option value="all">Barchasi</option>
+              <option value="Avtomat">Avtomat</option>
+              <option value="Mexanik">Mexanik</option>
+            </select>
+          </div>
+
+          <!-- Qidirish Button -->
+          <div>
+            <button onclick="applyAllFilters()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md shadow-red-600/25 transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span id="btn-count-label">Auksionlarni ko'rsatish</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- POPULAR MODELS TAG CLOUD (SCREENSHOT 4 STYLE) -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 mr-2">Mashhur modellar:</span>
+          <button onclick="quickSearchModel('Cobalt')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Cobalt</button>
+          <button onclick="quickSearchModel('Gentra')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Gentra</button>
+          <button onclick="quickSearchModel('Tracker')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Tracker</button>
+          <button onclick="quickSearchModel('Malibu')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Malibu</button>
+          <button onclick="quickSearchModel('Matiz')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Matiz</button>
+          <button onclick="quickSearchModel('Nexia')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Nexia</button>
+          <button onclick="quickSearchModel('Onix')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Onix</button>
+          <button onclick="quickSearchModel('Song Plus')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">BYD Song Plus</button>
+          <button onclick="quickSearchModel('Chazor')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">BYD Chazor</button>
+          <button onclick="quickSearchModel('K5')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Kia K5</button>
+          <button onclick="quickSearchModel('Land Cruiser')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Land Cruiser 300</button>
+          <button onclick="quickSearchModel('Tahoe')" class="px-3 py-1 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-full text-xs font-medium transition border border-slate-200">Tahoe</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK CATEGORY HIGHLIGHT CARDS (SCREENSHOT 2 STYLE) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
+      <div onclick="filterStatus('active')" class="cursor-pointer bg-gradient-to-br from-red-50 to-rose-100/60 p-5 rounded-2xl border border-red-200 hover:shadow-lg transition">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-sm font-bold text-red-900">AvtoZor Auksion</div>
+          <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
+        </div>
+        <p class="text-xs text-red-700/80">Ishonchli va shaffof avto auksion maydoni.</p>
+        <div class="mt-3 text-xs font-bold text-red-600 flex items-center">
+          <span>Ko'rish</span> <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+        </div>
+      </div>
+
+      <div onclick="openSupportModal()" class="cursor-pointer bg-gradient-to-br from-blue-50 to-indigo-100/60 p-5 rounded-2xl border border-blue-200 hover:shadow-lg transition">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-sm font-bold text-blue-900">Avto Baholash & Support</div>
+          <i class="fa-solid fa-magnifying-glass-dollar text-blue-600"></i>
+        </div>
+        <p class="text-xs text-blue-700/80">Bozor narxini bilish va bepul konsultatsiya.</p>
+        <div class="mt-3 text-xs font-bold text-blue-600 flex items-center">
+          <span>Baholash</span> <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+        </div>
+      </div>
+
+      <div onclick="openCreateCarModal()" class="cursor-pointer bg-gradient-to-br from-amber-50 to-orange-100/60 p-5 rounded-2xl border border-amber-200 hover:shadow-lg transition">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-sm font-bold text-amber-900">Tezkor Auksionga Qo'yish</div>
+          <i class="fa-solid fa-bolt text-amber-600"></i>
+        </div>
+        <p class="text-xs text-amber-700/80">Mashinangizni 24 soatda auksionda soting.</p>
+        <div class="mt-3 text-xs font-bold text-amber-600 flex items-center">
+          <span>Joylashtirish</span> <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+        </div>
+      </div>
+
+      <div onclick="filterFuel('Elektr')" class="cursor-pointer bg-gradient-to-br from-emerald-50 to-teal-100/60 p-5 rounded-2xl border border-emerald-200 hover:shadow-lg transition">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-sm font-bold text-emerald-900">Elektromobillar Markazi</div>
+          <i class="fa-solid fa-charging-station text-emerald-600"></i>
+        </div>
+        <p class="text-xs text-emerald-700/80">BYD, Hongqi va boshqa EV modellar.</p>
+        <div class="mt-3 text-xs font-bold text-emerald-600 flex items-center">
+          <span>Elektromobillar</span> <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CAR AUCTION GRID SECTION (SCREENSHOT 2 & 3 STYLE) -->
+  <section id="auctionGridSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
+    
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
+          <span>Kun takliflari va faol auksionlar</span>
+          <span id="carsCountBadge" class="text-xs bg-red-100 text-red-700 font-bold px-2.5 py-0.5 rounded-full">22 ta</span>
+        </h2>
+        <p class="text-xs text-slate-500 mt-1">Har bir avtomobil to'liq tekshirilgan va haqiqiy rasmlar bilan taqdim etilgan.</p>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <select id="statusFilterSelect" onchange="filterStatus(this.value)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm focus:outline-none">
+          <option value="all">Barcha auksionlar</option>
+          <option value="active">🔥 Jonli savdolar</option>
+          <option value="completed">🏁 Yopilgan savdolar</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- CARS GRID -->
+    <div id="carsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <!-- Populated via JavaScript -->
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS SECTION (SCREENSHOT 5 STYLE) -->
+  <section class="bg-gradient-to-b from-slate-100 to-white py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-200">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl font-black text-slate-900">Mijozlarimiz biz haqimizda nima deyishadi</h2>
+        <p class="text-xs text-slate-500 mt-1">AvtoZor orqali avtomobil xarid qilgan va sotgan foydalanuvchilar fikri</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <p class="text-xs text-slate-600 italic leading-relaxed">
+            "AvtoZor orqali eski mashinamni auksionga qo'yib, yangi BYD Song Plus EV xarid qildim. Juda ham mamnunman!"
+          </p>
+          <div class="flex items-center space-x-2 mt-4 pt-3 border-t border-slate-100">
+            <div class="w-7 h-7 rounded-full bg-red-100 text-red-700 font-bold flex items-center justify-center text-xs">Sh</div>
+            <div>
+              <div class="font-bold text-xs text-slate-900">Sherzod</div>
+              <div class="text-[10px] text-slate-400">Buxoro</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <p class="text-xs text-slate-600 italic leading-relaxed">
+            "Auksion platformasida yoqqan Tracker 2 ni narxini kuzatib, eng yaxshi narxda yutib oldim. Hujjatlar 1 soatda bitdi."
+          </p>
+          <div class="flex items-center space-x-2 mt-4 pt-3 border-t border-slate-100">
+            <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs">X</div>
+            <div>
+              <div class="font-bold text-xs text-slate-900">Xayrullo</div>
+              <div class="text-[10px] text-slate-400">Toshkent</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <p class="text-xs text-slate-600 italic leading-relaxed">
+            "Oldin bunchalik tez va qulay sotaman deb o'ylamagandim. Auksion 6 soatda tugadi va pulimni to'liq oldim!"
+          </p>
+          <div class="flex items-center space-x-2 mt-4 pt-3 border-t border-slate-100">
+            <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-xs">T</div>
+            <div>
+              <div class="font-bold text-xs text-slate-900">To'lqinjon</div>
+              <div class="text-[10px] text-slate-400">Andijon</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <p class="text-xs text-slate-600 italic leading-relaxed">
+            "Sotuvchiga izohlarda bergan savollarimga zudlik bilan javob berishdi. Diagnostika hisoboti 100% to'g'ri chiqdi."
+          </p>
+          <div class="flex items-center space-x-2 mt-4 pt-3 border-t border-slate-100">
+            <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-xs">S</div>
+            <div>
+              <div class="font-bold text-xs text-slate-900">Saidazim</div>
+              <div class="text-[10px] text-slate-400">Farg'ona</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US SECTION (SCREENSHOT 5 STYLE) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+    <h2 class="text-xl font-bold text-slate-800 text-center mb-6">Nima uchun AvtoZorni tanlaysiz?</h2>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 text-center shadow-sm">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-lg mb-3">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h4 class="text-sm font-bold text-slate-900">Ishonchli va tajribali</h4>
+        <p class="text-xs text-slate-500 mt-1">Minglab foydalanuvchilar ishonchini qozongan shaffof auksion tizimi.</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 text-center shadow-sm">
+        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto text-lg mb-3">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <h4 class="text-sm font-bold text-slate-900">Hammasi bir joyda</h4>
+        <p class="text-xs text-slate-500 mt-1">Mashina sotib olish, sotish, diagnostika va narx baholash.</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 text-center shadow-sm">
+        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-lg mb-3">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <h4 class="text-sm font-bold text-slate-900">Tezkor jarayonlar</h4>
+        <p class="text-xs text-slate-500 mt-1">Minimal vaqt - maksimal natija. Jonli takliflar va tez rasmiylashtirish.</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 text-center shadow-sm">
+        <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg mb-3">
+          <i class="fa-solid fa-shield-heart"></i>
+        </div>
+        <h4 class="text-sm font-bold text-slate-900">Kafolatli servis</h4>
+        <p class="text-xs text-slate-500 mt-1">Avtomobillar to'liq texnik nazoratdan o'tkaziladi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-white mt-auto pt-10 pb-6 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
+        
+        <div>
+          <div class="text-xl font-black text-white flex items-center mb-2">
+            <span class="text-red-500">Avto</span>Zor
+            <span class="text-[10px] ml-1.5 px-1.5 py-0.5 bg-red-600 text-white font-bold rounded">AUCTION</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            O'zbekistondagi eng zamonaviy va shaffof avtomobil auksioni platformasi.
+          </p>
+          <div class="mt-4 flex space-x-3 text-slate-400">
+            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 hover:text-white transition"><i class="fa-brands fa-telegram"></i></a>
+            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 hover:text-white transition"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-3">Tezkor Havolalar</h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#" onclick="filterStatus('active')" class="hover:text-white transition">Jonli Auksionlar</a></li>
+            <li><a href="#" onclick="filterFuel('Elektr')" class="hover:text-white transition">Elektromobillar</a></li>
+            <li><a href="#" onclick="openCreateCarModal()" class="hover:text-white transition">E'lon Joylashtirish</a></li>
+            <li><a href="/admin" class="hover:text-amber-400 font-bold transition">⚙️ Admin Boshqaruv Paneli</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-3">DevOps & Loyiha</h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li>Kurs: <strong>DevOps Basics</strong></li>
+            <li>Mualliflar: <strong class="text-amber-400">Valiyev Jahongir</strong> & <strong class="text-amber-400">Xaitqulov Baxtiyor</strong></li>
+            <li><a href="/api/health" target="_blank" class="text-emerald-400 hover:underline">/api/health (Liveness Probe)</a></li>
+            <li><a href="/docs" target="_blank" class="hover:text-white">FastAPI Swagger Docs</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-3">Mijozlar Xizmati</h4>
+          <p class="text-xs text-slate-400 mb-2">Telefon: +998 (71) 200-00-00</p>
+          <p class="text-xs text-slate-400 mb-3">Ish vaqti: 24/7 rejimida</p>
+          <button onclick="openSupportModal()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-xl transition border border-slate-700">
+            Murojaat qoldirish
+          </button>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
+        <div>© 2026 AvtoZor Auksion. Barcha huquqlar himoyalangan.</div>
+        <div>DevOps Basics kursi doirasida ishlab chiqildi.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. LOGIN MODAL -->
+  <div id="loginModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
+      <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto text-xl mb-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Tizimga Kirish</h3>
+        <p class="text-xs text-slate-500">Auksionda qatnashish uchun kiring</p>
+      </div>
+
+      <form onsubmit="handleUserLogin(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Telefon raqami yoki Login *</label>
+          <input type="text" id="loginPhoneInput" required placeholder="+998901234567 yoki admin" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Parol *</label>
+          <input type="password" id="loginPasswordInput" required placeholder="Parol" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div id="loginErrorMessage" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></div>
+
+        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md transition text-xs">
+          Kirish
+        </button>
+
+        <div class="pt-2 text-center text-slate-500">
+          Hisobingiz yo'qmi? 
+          <button type="button" onclick="switchToRegister()" class="text-red-600 font-bold hover:underline">Ro'yxatdan o'tish</button>
+        </div>
+
+        <!-- Quick Demo Fill -->
+        <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
+          <div class="text-[10px] text-slate-400 font-bold uppercase">Tezkor sinov uchun kirish:</div>
+          <div class="flex space-x-2">
+            <button type="button" onclick="quickFillUser('admin')" class="flex-1 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-[10px] font-bold text-slate-700">
+              🛡️ Admin
+            </button>
+            <button type="button" onclick="quickFillUser('user')" class="flex-1 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-[10px] font-bold text-slate-700">
+              👤 Foydalanuvchi
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. REGISTER MODAL -->
+  <div id="registerModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
+      <button onclick="closeRegisterModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-xl mb-2">
+          <i class="fa-solid fa-user-plus"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Ro'yxatdan O'tish</h3>
+        <p class="text-xs text-slate-500">Ism, familiya va raqamingizni kiriting</p>
+      </div>
+
+      <form onsubmit="handleUserRegister(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Ism *</label>
+            <input type="text" id="regFirstName" required placeholder="Jahongir" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Familiya *</label>
+            <input type="text" id="regLastName" required placeholder="Valiyev" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Telefon raqamingiz *</label>
+          <input type="tel" id="regPhone" required placeholder="+998901234567" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Parol yarating *</label>
+          <input type="password" id="regPassword" required minlength="4" placeholder="Kamida 4 ta belgi" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div id="regErrorMessage" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-medium"></div>
+
+        <button type="submit" id="regSubmitBtn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition text-xs">
+          Hisob Yaratish
+        </button>
+
+        <div class="pt-2 text-center text-slate-500">
+          Hisobingiz bormi? 
+          <button type="button" onclick="switchToLogin()" class="text-red-600 font-bold hover:underline">Kirish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. CAR DETAILS & BIDDING MODAL -->
+  <div id="bidModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeBidModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-gavel"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900" id="bidCarTitle">Avtomobil</h3>
+          <p class="text-xs text-slate-500" id="bidCarSubtitle">Auksionda ishtirok etish</p>
+        </div>
+      </div>
+
+      <!-- AUTH REMINDER BANNER IF GUEST -->
+      <div id="bidGuestNotice" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-2xl mb-4 text-xs text-amber-800">
+        <div class="font-bold flex items-center mb-1">
+          <i class="fa-solid fa-circle-exclamation mr-1.5 text-amber-600"></i> Diqqat:
+        </div>
+        <div>Auksionda stavka qo'yish uchun iltimos avval tizimga kiring!</div>
+        <div class="mt-2 flex space-x-2">
+          <button onclick="openLoginModal()" class="px-3 py-1 bg-amber-600 text-white font-bold rounded-lg">Kirish</button>
+          <button onclick="openRegisterModal()" class="px-3 py-1 bg-white border border-amber-300 text-amber-900 font-bold rounded-lg">Ro'yxatdan o'tish</button>
+        </div>
+      </div>
+
+      <!-- PRICE SUMMARY -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-4 space-y-2 text-xs">
+        <div class="flex justify-between text-slate-600">
+          <span>Hozirgi eng yuqori taklif:</span>
+          <span class="font-bold text-slate-900" id="bidCurrentPrice">$0</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Minimal oshirish qadami:</span>
+          <span class="font-bold text-red-600" id="bidMinStep">+$0</span>
+        </div>
+        <div class="flex justify-between border-t border-slate-200 pt-2 text-slate-800">
+          <span>Tavsiya etilgan eng kam taklif:</span>
+          <span class="font-black text-emerald-600 text-sm" id="bidMinAllowed">$0</span>
+        </div>
+      </div>
+
+      <form onsubmit="submitCarBid(event)" class="space-y-4">
+        <input type="hidden" id="bidCarId">
+        
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ishtirokchi nomi</label>
+          <input type="text" id="bidderName" required placeholder="Ismingiz" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Taklifingiz miqdori ($ USD)</label>
+          <input type="number" id="bidAmount" required step="50" min="100" placeholder="12500" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-red-500 font-bold">
+          
+          <!-- Tezkor qo'shish tugmalari -->
+          <div class="flex items-center space-x-1.5 mt-2">
+            <span class="text-[10px] text-slate-400 font-bold uppercase">Tezkor:</span>
+            <button type="button" onclick="addBidStep(100)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-bold border border-slate-200 transition">+ $100</button>
+            <button type="button" onclick="addBidStep(250)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-bold border border-slate-200 transition">+ $250</button>
+            <button type="button" onclick="addBidStep(500)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-bold border border-slate-200 transition">+ $500</button>
+            <button type="button" onclick="addBidStep(1000)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-bold border border-slate-200 transition">+ $1,000</button>
+          </div>
+        </div>
+
+        <div id="bidErrorMessage" class="hidden text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-200"></div>
+
+        <div class="flex items-center justify-end space-x-3 pt-2">
+          <button type="button" onclick="closeBidModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Bekor qilish
+          </button>
+          <button type="submit" id="bidSubmitBtn" class="px-5 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-md shadow-red-600/30 transition">
+            Taklifni tasdiqlash
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. COMMENTS / DISCUSSION MODAL -->
+  <div id="commentModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] flex flex-col">
+      <button onclick="closeCommentModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 mb-4 pb-3 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl">
+          <i class="fa-regular fa-comments"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Izohlar va Savol-Javoblar</h3>
+          <p class="text-xs text-slate-500" id="commentCarTitle">Avtomobil</p>
+        </div>
+      </div>
+
+      <!-- Comments List -->
+      <div id="commentsListContainer" class="flex-1 overflow-y-auto space-y-3 pr-1 mb-4 text-xs max-h-72">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- Add Comment Form -->
+      <form onsubmit="submitCarComment(event)" class="pt-3 border-t border-slate-200 space-y-3">
+        <input type="hidden" id="commentCarId">
+        
+        <div>
+          <input type="text" id="commentAuthorName" required placeholder="Ismingiz (masalan: Valiyev Jahongir)" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <textarea id="commentText" required rows="2" placeholder="Avtomobil bo'yicha savolingiz yoki izohingizni yozing..." 
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
+        <div id="commentErrorMessage" class="hidden text-xs text-rose-600 bg-rose-50 p-2 rounded-xl"></div>
+
+        <div class="flex justify-end">
+          <button type="submit" id="commentSubmitBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2 rounded-xl shadow-md transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Izoh qoldirish</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. SUPPORT / HELP MODAL -->
+  <div id="supportModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeSupportModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Mijozlarni Qo'llab-quvvatlash</h3>
+          <p class="text-xs text-slate-500">Savolingiz bo'lsa bizga yozing, tezda yordam beramiz</p>
+        </div>
+      </div>
+
+      <form onsubmit="submitSupportTicket(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Ismingiz *</label>
+          <input type="text" id="suppName" required placeholder="Ismingiz" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Telefon raqamingiz *</label>
+          <input type="tel" id="suppPhone" required placeholder="+998 90 123 45 67" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Mavzu</label>
+          <select id="suppSubject" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-red-500">
+            <option value="Auksion qoidalari va ishtirok etish">Auksion qoidalari va ishtirok etish</option>
+            <option value="To'lov va yutuqni rasmiylashtirish">To'lov va yutuqni rasmiylashtirish</option>
+            <option value="Avtomobil holatini tekshirish">Avtomobil holatini tekshirish</option>
+            <option value="Texnik muammo yoki shikoyat">Texnik muammo yoki shikoyat</option>
+            <option value="Boshqa savol">Boshqa savol</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Xabaringiz *</label>
+          <textarea id="suppMessage" required rows="3" placeholder="Savol yoki murojaatingizni batafsil yozing..." 
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-red-500"></textarea>
+        </div>
+
+        <div id="suppErrorMessage" class="hidden text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl"></div>
+
+        <div class="flex justify-end space-x-2 pt-2">
+          <button type="button" onclick="closeSupportModal()" class="px-4 py-2 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Yopish
+          </button>
+          <button type="submit" id="suppSubmitBtn" class="px-5 py-2 rounded-xl font-bold bg-red-600 hover:bg-red-700 text-white shadow-md transition">
+            Xabarni yuborish
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5.5 CAR FULL DETAIL & INSPECTION MODAL -->
+  <div id="carDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <button onclick="closeCarDetailModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 z-10 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <!-- Full-width Car Image -->
+      <div class="relative w-full h-64 rounded-2xl overflow-hidden bg-slate-100 mb-4">
+        <img id="detailCarImg" src="" alt="Car" class="w-full h-full object-cover">
+        <span id="detailCarBadge" class="absolute top-3 left-3 text-xs font-black tracking-wide px-2.5 py-1 rounded-md shadow-md bg-red-600 text-white uppercase">
+          PRO
+        </span>
+        <span id="detailCarCity" class="absolute bottom-3 left-3 text-xs font-bold text-white bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-md">
+          Toshkent
+        </span>
+      </div>
+
+      <!-- Title & Price -->
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 id="detailCarTitle" class="text-xl font-black text-slate-900">Avtomobil</h2>
+          <div class="flex items-center space-x-2 text-xs text-slate-500 mt-1">
+            <span>Sotuvchi: <strong id="detailCarSeller" class="text-slate-800">Rasmiy Diler</strong></span>
+          </div>
+        </div>
+        <div class="text-left sm:text-right">
+          <div class="text-xs text-slate-400 font-semibold uppercase">Hozirgi stavka:</div>
+          <div id="detailCarPrice" class="text-2xl font-black text-slate-900">$0</div>
+          <div id="detailCarUzs" class="text-xs text-slate-500 font-medium">≈ 0 so'm</div>
+        </div>
+      </div>
+
+      <!-- Specs Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 py-4 border-b border-slate-100 text-xs">
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div class="text-slate-400 text-[10px] uppercase font-bold">Yili</div>
+          <div id="detailCarYear" class="font-bold text-slate-800 mt-0.5">2023</div>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div class="text-slate-400 text-[10px] uppercase font-bold">Yurgani</div>
+          <div id="detailCarKm" class="font-bold text-slate-800 mt-0.5">0 km</div>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div class="text-slate-400 text-[10px] uppercase font-bold">Uzatma qutisi</div>
+          <div id="detailCarTrans" class="font-bold text-slate-800 mt-0.5">Avtomat</div>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div class="text-slate-400 text-[10px] uppercase font-bold">Yoqilg'i</div>
+          <div id="detailCarFuel" class="font-bold text-slate-800 mt-0.5">Benzin</div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="py-3 border-b border-slate-100">
+        <h4 class="text-xs font-bold text-slate-900 mb-1">Avtomobil holati va tavsifi:</h4>
+        <p id="detailCarDesc" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+          Ma'lumot
+        </p>
+      </div>
+
+      <!-- Bids History Section -->
+      <div class="py-3 border-b border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-xs font-bold text-slate-900">Stavkalar Tarixi (Oxirgi takliflar):</h4>
+          <span class="text-[11px] text-slate-500 font-medium">Min qadam: <strong id="detailCarMinStep" class="text-red-600">+$100</strong></span>
+        </div>
+        <div id="detailBidsList" class="max-h-36 overflow-y-auto space-y-1 pr-1 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <!-- Bids injected via JS -->
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div class="pt-4">
+        <button id="detailBidBtn" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-2xl shadow-lg shadow-red-600/30 transition text-xs">
+          ⚡ Ushbu avtomobilga taklif (stavka) berish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. CREATE CAR LOT MODAL -->
+  <div id="createCarModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeCreateCarModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-car"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Avtomobilni Auksionga Joylash</h3>
+          <p class="text-xs text-slate-500">Avtomobil ma'lumotlarini kiriting</p>
+        </div>
+      </div>
+
+      <form onsubmit="submitNewCarLot(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Avtomobil nomi va to'liq pozitsiyasi *</label>
+          <input type="text" id="newCarTitle" required placeholder="Masalan: Chevrolet Cobalt 1.5 LTZ AT" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Markasi *</label>
+            <select id="newCarBrand" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+              <option value="Mercedes-Benz">Mercedes-Benz</option>
+              <option value="BMW">BMW</option>
+              <option value="Porsche">Porsche</option>
+              <option value="Zeekr">Zeekr</option>
+              <option value="Tesla">Tesla</option>
+              <option value="Range Rover">Range Rover</option>
+              <option value="Audi">Audi</option>
+              <option value="BYD">BYD</option>
+              <option value="Toyota">Toyota</option>
+              <option value="Chevrolet">Chevrolet</option>
+              <option value="Kia">Kia</option>
+              <option value="Hyundai">Hyundai</option>
+              <option value="Boshqa">Boshqa</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Modeli *</label>
+            <input type="text" id="newCarModel" required placeholder="Masalan: Cobalt" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Yili *</label>
+            <input type="number" id="newCarYear" required min="1990" max="2026" value="2023" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Yurgani (km) *</label>
+            <input type="number" id="newCarMileage" required min="0" value="15000" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Yoqilg'i *</label>
+            <select id="newCarFuel" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+              <option value="Benzin">Benzin</option>
+              <option value="Elektr">Elektr</option>
+              <option value="Gibrid">Gibrid</option>
+              <option value="Gaz/Benzin">Gaz/Benzin</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Uzatma qutisi</label>
+            <select id="newCarTrans" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+              <option value="Avtomat">Avtomat</option>
+              <option value="Mexanik">Mexanik</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Shahar</label>
+            <input type="text" id="newCarCity" value="Toshkent" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Boshlang'ich narx ($ USD) *</label>
+            <input type="number" id="newCarPrice" required min="500" step="100" placeholder="10500" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Minimal qadam ($ USD)</label>
+            <input type="number" id="newCarStep" min="50" step="50" value="100" 
+                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Rasm URL manzili</label>
+          <input type="text" id="newCarImg" value="/static/images/cars/cobalt.jpg" 
+                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tavsif va holati</label>
+          <textarea id="newCarDesc" rows="2" placeholder="Kraskasi, qilingan xarajatlari, jihozlari..." 
+                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-red-500"></textarea>
+        </div>
+
+        <div id="newCarErrorMessage" class="hidden text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl"></div>
+
+        <div class="flex justify-end space-x-2 pt-2">
+          <button type="button" onclick="closeCreateCarModal()" class="px-4 py-2 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Bekor qilish
+          </button>
+          <button type="submit" id="createCarSubmitBtn" class="px-5 py-2 rounded-xl font-bold bg-red-600 hover:bg-red-700 text-white shadow-md transition">
+            Auksionga chiqarish
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 left-6 z-50 transform -translate-y-24 opacity-0 transition-all duration-300">
+    <div id="toastContent" class="px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-2 text-xs font-bold border">
+      <i id="toastIcon" class="fa-solid fa-check"></i>
+      <span id="toastMessage">Operatsiya bajarildi!</span>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
